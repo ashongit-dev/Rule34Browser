@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11111c">
+  <meta name="description" content="Rule34 Browser is a native macOS app for multi-tag search, media previews, and downloads to a folder you choose.">
+  <meta property="og:title" content="Rule34 Browser — A native macOS client">
+  <meta property="og:description" content="Search by multiple tags, preview media, and save downloads to a folder you choose.">
+  <meta property="og:image" content="Sources/Rule34Browser/Resources/Rule34Mascot.svg">
+  <link rel="icon" type="image/svg+xml" href="Sources/Rule34Browser/Resources/Rule34Mascot.svg">
+  <title>Rule34 Browser — A native macOS client</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7f3fa;
+      --muted: #aaa4b8;
+      --pink: #f47eae;
+      --pink-bright: #ff9ac2;
+      --line: rgba(255, 255, 255, .1);
+      --panel: rgba(255, 255, 255, .055);
+      --page: #11111c;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 8%, rgba(196, 74, 139, .19), transparent 34rem),
+        radial-gradient(ellipse at 8% 50%, rgba(91, 87, 170, .11), transparent 34rem),
+        var(--page);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 82px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: -.025em;
+      text-decoration: none;
+    }
+
+    .brand img { width: 38px; height: 38px; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav a { text-decoration: none; transition: color .18s ease; }
+    .nav a:hover { color: var(--ink); }
+
+    .nav .nav-download {
+      padding: 9px 15px;
+      color: var(--ink);
+      border: 1px solid rgba(244, 126, 174, .38);
+      border-radius: 999px;
+      background: rgba(244, 126, 174, .1);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
+      align-items: center;
+      gap: 54px;
+      padding-block: 86px 92px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      color: #ffc0d8;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 18px rgba(244, 126, 174, .8);
+      content: "";
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 20px;
+      font-size: clamp(42px, 6vw, 70px);
+      line-height: 1.02;
+      letter-spacing: -.06em;
+    }
+
+    .gradient-text {
+      color: var(--pink-bright);
+      background: linear-gradient(100deg, #ffc3da 8%, #ec7caf 60%, #ba9bf1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lead {
+      max-width: 580px;
+      margin-bottom: 30px;
+      color: #c1bbca;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+
+    .button-primary {
+      color: #241321;
+      background: linear-gradient(110deg, #ffbad4, #ef7dae);
+      box-shadow: 0 12px 32px rgba(214, 87, 148, .22);
+    }
+
+    .button-primary:hover { box-shadow: 0 15px 40px rgba(214, 87, 148, .34); }
+
+    .button-secondary {
+      color: var(--ink);
+      border-color: var(--line);
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .platform-note {
+      margin: 14px 0 0;
+      color: #898395;
+      font-size: 12px;
+    }
+
+    .hero-art {
+      position: relative;
+      display: grid;
+      min-height: 390px;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .hero-art::before {
+      position: absolute;
+      z-index: -1;
+      width: min(94%, 390px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(237, 113, 170, .16), rgba(98, 75, 139, .08) 57%, transparent 70%);
+      box-shadow: 0 0 100px rgba(215, 83, 145, .12);
+      content: "";
+    }
+
+    .hero-art img {
+      width: min(72%, 300px);
+      filter: drop-shadow(0 26px 42px rgba(0, 0, 0, .35));
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .art-chip {
+      position: absolute;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: rgba(28, 27, 44, .78);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, .2);
+      color: #e7dce9;
+      font-size: 12px;
+      backdrop-filter: blur(14px);
+    }
+
+    .chip-tags { top: 72px; left: 0; transform: rotate(-5deg); }
+    .chip-save { right: 0; bottom: 76px; transform: rotate(4deg); }
+
+    .mini-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .mini-tags i {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(244, 126, 174, .16);
+      color: #ffc3db;
+      font-size: 10px;
+      font-style: normal;
+    }
+
+    .notice {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 17px 19px;
+      border: 1px solid rgba(255, 193, 122, .22);
+      border-radius: 16px;
+      background: rgba(255, 191, 122, .055);
+      color: #e4d7c8;
+      font-size: 13px;
+    }
+
+    .notice strong { color: #ffd39e; }
+    .notice-icon { flex: 0 0 auto; color: #ffc778; font-size: 17px; }
+    .notice p { margin: 0; }
+
+    section { scroll-margin-top: 28px; }
+
+    .section {
+      padding-block: 76px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      max-width: 650px;
+      margin-bottom: 34px;
+    }
+
+    .section-kicker {
+      margin-bottom: 8px;
+      color: var(--pink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: clamp(30px, 4vw, 42px);
+      line-height: 1.12;
+      letter-spacing: -.045em;
+    }
+
+    .section-heading p { margin-bottom: 0; color: var(--muted); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feature {
+      min-height: 190px;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
+    }
+
+    .feature-icon {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      place-items: center;
+      border: 1px solid rgba(244, 126, 174, .2);
+      border-radius: 12px;
+      background: rgba(244, 126, 174, .09);
+      color: #ffb5d1;
+      font-size: 18px;
+    }
+
+    .feature h3 { margin-bottom: 7px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .install-step {
+      position: relative;
+      min-height: 145px;
+      padding: 21px;
+      border-top: 1px solid rgba(255,255,255,.16);
+      counter-increment: step;
+    }
+
+    .install-step::before {
+      display: block;
+      margin-bottom: 16px;
+      color: var(--pink);
+      content: "0" counter(step);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+
+    .install-step h3 { margin-bottom: 6px; font-size: 16px; }
+    .install-step p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .download-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 30px;
+      border: 1px solid rgba(244, 126, 174, .22);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(236, 100, 163, .14), transparent 55%),
+        rgba(255,255,255,.035);
+    }
+
+    .download-panel h2 { margin-bottom: 7px; font-size: 28px; }
+    .download-panel p { margin: 0; color: var(--muted); font-size: 14px; }
+    .download-panel .button { flex: 0 0 auto; }
+
+    .footnote {
+      margin-top: 25px;
+      color: #918a9d;
+      font-size: 12px;
+    }
+
+    .footnote a { color: #d7a4be; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-block: 27px 38px;
+      border-top: 1px solid var(--line);
+      color: #8f899b;
+      font-size: 12px;
+    }
+
+    footer a { color: #c3bacb; text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 36px, var(--max)); }
+      .topbar { min-height: 70px; }
+      .nav { gap: 15px; }
+      .nav a:not(.nav-download) { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding-block: 60px 48px;
+      }
+      .hero-art { min-height: 320px; }
+      .hero-art img { width: min(62%, 250px); }
+      .chip-tags { left: 3%; }
+      .chip-save { right: 3%; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .install-grid { grid-template-columns: 1fr; gap: 0; }
+      .install-step { min-height: 120px; }
+      .download-panel { align-items: flex-start; flex-direction: column; padding: 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: auto; }
+      .hero-art { min-height: 280px; }
+      .art-chip { font-size: 11px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="Rule34 Browser home">
+      <img src="Sources/Rule34Browser/Resources/Rule34Mascot.svg" alt="">
+      <span>Rule34 Browser</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/ashongit-dev/Rule34Browser">GitHub</a>
+      <a class="nav-download" href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">A native macOS app</div>
+        <h1 id="hero-title">Browse by tags.<br><span class="gradient-text">Save what you love.</span></h1>
+        <p class="lead">A focused desktop frontend for multi-tag search, image and video previews, and saving media to a folder you choose.</p>
+        <div class="actions">
+          <a class="button button-primary" href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">
+            <span aria-hidden="true">↓</span> Download for macOS
+          </a>
+          <a class="button button-secondary" href="https://github.com/ashongit-dev/Rule34Browser/releases">
+            View releases <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="platform-note">macOS 13 or later · Drag-and-drop DMG installer · Version 1.1</p>
+      </div>
+
+      <div class="hero-art" aria-label="Original pink tag-fox mascot artwork">
+        <div class="art-chip chip-tags">
+          Search tags
+          <div class="mini-tags"><i>multi-tag</i><i>search</i></div>
+        </div>
+        <img src="Sources/Rule34Browser/Resources/Rule34Mascot.svg" alt="Original pink fox mascot holding a search tag">
+        <div class="art-chip chip-save">⌘ &nbsp; Save to your folder</div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-label="Age and content notice">
+      <div class="notice">
+        <span class="notice-icon" aria-hidden="true">ⓘ</span>
+        <p><strong>Adults 18+ only.</strong> Rule34 may contain sexually explicit material. This independent app is not affiliated with Rule34. Browse and save content only where lawful and in accordance with the source site's terms.</p>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features">
+      <div class="section-heading">
+        <div class="section-kicker">Made for macOS</div>
+        <h2>Search, preview, and keep it simple.</h2>
+        <p>Purpose-built essentials with a native interface and your downloads under your control.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌕</div>
+          <h3>Multi-tag search</h3>
+          <p>Combine tags with spaces or commas to find more specific results.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▦</div>
+          <h3>Media previews</h3>
+          <p>Browse a visual results grid, open posts, and navigate between them without closing the viewer.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▶</div>
+          <h3>Video controls</h3>
+          <p>Play supported formats with native controls and fullscreen. Other formats remain downloadable.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⇧</div>
+          <h3>Your download folder</h3>
+          <p>Choose where original images and videos are saved. Existing files are not overwritten.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌘</div>
+          <h3>Native macOS feel</h3>
+          <p>Built with SwiftUI and AppKit, with a familiar drag-to-Applications installer.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▣</div>
+          <h3>Keychain credentials</h3>
+          <p>Your Rule34 API key is stored in macOS Keychain and used for API requests.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="install">
+      <div class="section-heading">
+        <div class="section-kicker">Quick setup</div>
+        <h2>Up and running in a few steps.</h2>
+        <p>The DMG is a drag-and-drop installer—there’s no separate setup wizard.</p>
+      </div>
+      <div class="install-grid">
+        <article class="install-step">
+          <h3>Download the DMG</h3>
+          <p>Get the latest release and open the disk image.</p>
+        </article>
+        <article class="install-step">
+          <h3>Drag to Applications</h3>
+          <p>Drop Rule34 Browser onto the Applications shortcut in the installer window.</p>
+        </article>
+        <article class="install-step">
+          <h3>Configure access</h3>
+          <p>Confirm you’re 18+, add your API credentials, choose a folder, and search.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="download">
+      <div class="download-panel">
+        <div>
+          <div class="section-kicker">Rule34 Browser 1.1</div>
+          <h2>Ready to browse?</h2>
+          <p>Download the macOS disk image from the project’s GitHub Releases page.</p>
+        </div>
+        <a class="button button-primary" href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">
+          Download the DMG <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+      <p class="footnote">Download the installer from GitHub Releases. API clients must follow the <a href="https://rule34.xxx/index.php?page=help&amp;topic=dapi">Rule34 API terms</a>, including the restrictions on ads and paywalls.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© Rule34 Browser · Independent client, not affiliated with Rule34.</span>
+    <span><a href="https://github.com/ashongit-dev/Rule34Browser">GitHub source</a> · Original mascot artwork</span>
+  </footer>
+</body>
+</html>

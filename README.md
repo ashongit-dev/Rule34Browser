@@ -7,7 +7,7 @@
 
   <p>
     <a href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download for macOS</a> ·
-    <a href="index.html">Project website</a>
+    <a href="https://ashongit-dev.github.io/Rule34Browser/">Project website</a>
   </p>
 </div>
 
@@ -86,4 +86,4 @@ Rule34 Browser is an independent client and is not affiliated with Rule34. This 
 
 - **Releases:** `https://github.com/ashongit-dev/Rule34Browser/releases`
 - **Source:** `https://github.com/ashongit-dev/Rule34Browser`
-- **Website:** publish [`index.html`](index.html) with GitHub Pages or another static host.
+- **Website:** [https://ashongit-dev.github.io/Rule34Browser/](https://ashongit-dev.github.io/Rule34Browser/)

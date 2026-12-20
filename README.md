@@ -72,7 +72,7 @@ xcodebuild -project Rule34BrowserTV.xcodeproj \
 Create an unsigned IPA for a sideloading tool:
 
 ```sh
-./Scripts/package-ios-ipa.sh
+sh Scripts/package-ios-ipa.sh
 ```
 
 The script builds a Release app for generic iOS and writes `dist/Rule34Browser-iOS-unsigned.ipa`. Import that file into your sideloading tool and sign it with your Apple ID.

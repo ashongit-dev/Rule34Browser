@@ -4,7 +4,6 @@ import SwiftUI
 struct TVRootView: View {
     @ObservedObject var searchModel: SearchModel
     @ObservedObject var apiSettings: APISettings
-    @ObservedObject var downloads: TVDownloadStore
     @Binding var adultUseConfirmed: Bool
 
     @State private var tagInput = ""
@@ -27,8 +26,7 @@ struct TVRootView: View {
         .sheet(item: $selectedPost) { post in
             TVPostDetailView(
                 post: post,
-                posts: searchModel.posts,
-                downloads: downloads
+                posts: searchModel.posts
             )
         }
         .sheet(isPresented: $showingAPISettings) {
@@ -83,13 +81,6 @@ struct TVRootView: View {
             }
 
             Spacer()
-
-            NavigationLink {
-                TVSavedMediaView(downloads: downloads)
-            } label: {
-                Label("Saved \(downloads.files.count)", systemImage: "square.and.arrow.down")
-            }
-            .buttonStyle(.bordered)
 
             Button {
                 showingAPISettings = true
@@ -334,18 +325,13 @@ private struct TVPostCard: View {
 
 private struct TVPostDetailView: View {
     let posts: [Rule34Post]
-    @ObservedObject var downloads: TVDownloadStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var selectedIndex: Int
-    @State private var isSaving = false
-    @State private var alertMessage: String?
-    @State private var savedMessage: String?
     @State private var player: AVPlayer?
 
-    init(post: Rule34Post, posts: [Rule34Post], downloads: TVDownloadStore) {
+    init(post: Rule34Post, posts: [Rule34Post]) {
         self.posts = posts
-        self.downloads = downloads
         _selectedIndex = State(initialValue: posts.firstIndex(where: { $0.id == post.id }) ?? 0)
     }
 
@@ -378,19 +364,6 @@ private struct TVPostDetailView: View {
 
                 Spacer()
 
-                Button {
-                    Task { await savePost() }
-                } label: {
-                    if isSaving {
-                        ProgressView()
-                    } else {
-                        Label("Save to Apple TV", systemImage: "arrow.down.to.line")
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.pink)
-                .disabled(isSaving || post.fileURL == nil)
-
                 Button("Done") { dismiss() }
             }
             .padding(.horizontal, 54)
@@ -408,27 +381,14 @@ private struct TVPostDetailView: View {
                     .font(.callout)
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let savedMessage {
-                    Label(savedMessage, systemImage: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
             }
             .padding(.horizontal, 54)
             .padding(.vertical, 22)
         }
         .background(Color.black.ignoresSafeArea())
-        .onChange(of: post.id) { _, _ in
-            preparePlayer()
-            savedMessage = nil
-        }
+        .onChange(of: post.id) { _, _ in preparePlayer() }
         .onDisappear {
             player?.pause()
-        }
-        .alert("Couldn't save media", isPresented: alertPresented) {
-            Button("OK", role: .cancel) { alertMessage = nil }
-        } message: {
-            Text(alertMessage ?? "")
         }
         .onAppear(perform: preparePlayer)
     }
@@ -443,7 +403,7 @@ private struct TVPostDetailView: View {
                 previewImage
                 Label("\(post.fileURL?.pathExtension.uppercased() ?? "VIDEO") video", systemImage: "film")
                     .font(.title3)
-                Text("This format can't be played here, but you can save the original file to Apple TV.")
+                Text("This video format can't be played here.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -456,7 +416,7 @@ private struct TVPostDetailView: View {
                 } else if case .failure = phase {
                     TVEmptyState(
                         title: "Preview unavailable",
-                        description: "Try saving the original file.",
+                        description: "The media preview couldn't be loaded.",
                         systemImage: "photo"
                     )
                 } else {
@@ -482,13 +442,6 @@ private struct TVPostDetailView: View {
         .frame(maxHeight: 420)
     }
 
-    private var alertPresented: Binding<Bool> {
-        Binding(
-            get: { alertMessage != nil },
-            set: { if !$0 { alertMessage = nil } }
-        )
-    }
-
     private func preparePlayer() {
         guard post.isNativePreviewableVideo, let url = post.fileURL else {
             player?.pause()
@@ -501,17 +454,6 @@ private struct TVPostDetailView: View {
         nextPlayer.play()
     }
 
-    private func savePost() async {
-        isSaving = true
-        defer { isSaving = false }
-        do {
-            let destination = try await downloads.save(post)
-            savedMessage = "Saved as \(destination.lastPathComponent)"
-        } catch {
-            alertMessage = error.localizedDescription
-        }
-    }
-
     private func movePost(by offset: Int) {
         guard let nextIndex = PostNavigation.adjacentIndex(
             currentIndex: selectedIndex,
@@ -519,84 +461,6 @@ private struct TVPostDetailView: View {
             offset: offset
         ) else { return }
         selectedIndex = nextIndex
-    }
-}
-
-private struct TVSavedMediaView: View {
-    @ObservedObject var downloads: TVDownloadStore
-    @State private var alertMessage: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            Text("Saved on Apple TV")
-                .font(.largeTitle.bold())
-            Text("Downloads are kept in this app's private storage. tvOS doesn't provide a user-selectable download folder.")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: 1000, alignment: .leading)
-
-            if downloads.files.isEmpty {
-                TVEmptyState(
-                    title: "No saved media yet",
-                    description: "Save a post to keep a local copy in this app.",
-                    systemImage: "square.and.arrow.down"
-                )
-            } else {
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 360), spacing: 24)], spacing: 24) {
-                        ForEach(downloads.files, id: \.lastPathComponent) { file in
-                            HStack(spacing: 18) {
-                                Image(systemName: Self.isVideo(file) ? "film" : "photo")
-                                    .font(.system(size: 34))
-                                    .foregroundStyle(.pink)
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text(file.lastPathComponent)
-                                        .font(.headline)
-                                        .lineLimit(1)
-                                    Text(Self.isVideo(file) ? "Video" : "Image")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Button(role: .destructive) {
-                                    do {
-                                        try downloads.remove(file)
-                                    } catch {
-                                        alertMessage = error.localizedDescription
-                                    }
-                                } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-                            }
-                            .padding(20)
-                            .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18))
-                        }
-                    }
-                }
-            }
-        }
-        .padding(.horizontal, 72)
-        .padding(.vertical, 44)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.black.ignoresSafeArea())
-        .alert("Couldn't delete file", isPresented: alertPresented) {
-            Button("OK", role: .cancel) { alertMessage = nil }
-        } message: {
-            Text(alertMessage ?? "")
-        }
-        .onAppear { downloads.refresh() }
-    }
-
-    private static func isVideo(_ file: URL) -> Bool {
-        ["mp4", "webm", "mov", "m4v", "avi", "mkv", "ogv"]
-            .contains(file.pathExtension.lowercased())
-    }
-
-    private var alertPresented: Binding<Bool> {
-        Binding(
-            get: { alertMessage != nil },
-            set: { if !$0 { alertMessage = nil } }
-        )
     }
 }
 

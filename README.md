@@ -3,7 +3,7 @@
 
   <h1>Rule34 Browser</h1>
 
-  <p><strong>A polished, native macOS client for tag-based browsing and media downloads.</strong></p>
+  <p><strong>A polished native macOS app with an experimental Apple TV companion for tag-based browsing and media downloads.</strong></p>
 
   <p>
     <a href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download for macOS</a> ·
@@ -22,6 +22,7 @@
 - Save original media to a folder you choose.
 - Keep your Rule34 API key in macOS Keychain.
 - Enjoy a native SwiftUI interface and a custom, original app mascot.
+- Try the experimental tvOS companion with a matching Apple TV app icon, remote-friendly browsing, and automatic playback for supported videos.
 
 ## Download and install
 
@@ -35,6 +36,30 @@ Download the latest disk image from [GitHub Releases](https://github.com/ashongi
 6. Choose a download folder, enter tags, and search.
 
 Get API credentials from [Rule34 account options](https://rule34.xxx/index.php?page=account&s=options). The API key is stored in macOS Keychain. Search requests send the configured credentials to `api.rule34.xxx`.
+
+## Apple TV version (experimental)
+
+The tvOS app uses the same mascot as its app icon and supports multi-tag search, remote-friendly browsing, image previews, automatic playback for supported videos, and saving posts to the app's local storage. tvOS does not provide an arbitrary user-selected download folder, so saved items remain inside the app on Apple TV and are not exported to a Mac.
+
+To try it in the tvOS Simulator, open `Rule34BrowserTV.xcodeproj` in Xcode and choose the `Rule34BrowserTV` scheme. For your Apple TV, connect and pair it with Xcode, select your development team under **Signing & Capabilities**, then choose the device and run the app. The Apple TV must have Developer Mode enabled. The target requires tvOS 17 or later.
+
+The app also builds from the command line for the simulator:
+
+```sh
+xcodebuild -project Rule34BrowserTV.xcodeproj \
+  -scheme Rule34BrowserTV \
+  -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Regenerate the layered tvOS app icon and the website preview image:
+
+```sh
+swift Scripts/generate-tvos-app-icon.swift \
+  Sources/Rule34Browser/Resources/Rule34Mascot.svg \
+  Sources/Rule34BrowserTV/Assets.xcassets/AppIcon.brandassets \
+  Resources/Rule34BrowserTVAppIcon.png
+```
 
 ## Build from source
 

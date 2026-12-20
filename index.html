@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11111c">
-  <meta name="description" content="Rule34 Browser is a native macOS app for multi-tag search, media previews, and downloads to a folder you choose.">
-  <meta property="og:title" content="Rule34 Browser — A native macOS client">
-  <meta property="og:description" content="Search by multiple tags, preview media, and save downloads to a folder you choose.">
+  <meta name="description" content="Rule34 Browser is a native macOS app with an experimental Apple TV companion for multi-tag search, media previews, and downloads.">
+  <meta property="og:title" content="Rule34 Browser — Native macOS and Apple TV apps">
+  <meta property="og:description" content="Search by multiple tags, preview media, and save downloads on macOS or Apple TV.">
   <meta property="og:image" content="Sources/Rule34Browser/Resources/Rule34Mascot.svg">
   <link rel="icon" type="image/svg+xml" href="Sources/Rule34Browser/Resources/Rule34Mascot.svg">
-  <title>Rule34 Browser — A native macOS client</title>
+  <title>Rule34 Browser — macOS and Apple TV</title>
   <style>
     :root {
       color-scheme: dark;
@@ -360,6 +360,30 @@
     .download-panel p { margin: 0; color: var(--muted); font-size: 14px; }
     .download-panel .button { flex: 0 0 auto; }
 
+    .tv-panel {
+      display: grid;
+      grid-template-columns: 170px minmax(0, 1fr);
+      align-items: center;
+      gap: 30px;
+      padding: 30px;
+      border: 1px solid rgba(244, 126, 174, .22);
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(236, 100, 163, .13), transparent 55%),
+        rgba(255,255,255,.035);
+    }
+
+    .tv-icon {
+      display: block;
+      width: 100%;
+      border-radius: 28px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .35);
+    }
+
+    .tv-panel h2 { margin-bottom: 10px; font-size: 30px; }
+    .tv-panel p { margin-bottom: 18px; color: var(--muted); font-size: 14px; }
+    .tv-panel .tv-note { margin: 15px 0 0; font-size: 12px; }
+
     .footnote {
       margin-top: 25px;
       color: #918a9d;
@@ -404,6 +428,8 @@
       .install-grid { grid-template-columns: 1fr; gap: 0; }
       .install-step { min-height: 120px; }
       .download-panel { align-items: flex-start; flex-direction: column; padding: 24px; }
+      .tv-panel { grid-template-columns: 100px minmax(0, 1fr); gap: 20px; padding: 22px; }
+      .tv-icon { border-radius: 18px; }
     }
 
     @media (max-width: 480px) {
@@ -411,6 +437,8 @@
       .feature { min-height: auto; }
       .hero-art { min-height: 280px; }
       .art-chip { font-size: 11px; }
+      .tv-panel { grid-template-columns: 1fr; }
+      .tv-icon { width: 112px; }
       footer { flex-direction: column; }
     }
 
@@ -432,6 +460,7 @@
     </a>
     <nav class="nav" aria-label="Main navigation">
       <a href="#features">Features</a>
+      <a href="#apple-tv">Apple TV</a>
       <a href="#install">Install</a>
       <a href="https://github.com/ashongit-dev/Rule34Browser">GitHub</a>
       <a class="nav-download" href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download <span aria-hidden="true">↗</span></a>
@@ -510,6 +539,19 @@
           <h3>Keychain credentials</h3>
           <p>Your Rule34 API key is stored in macOS Keychain and used for API requests.</p>
         </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="apple-tv">
+      <div class="tv-panel">
+        <img class="tv-icon" src="Resources/Rule34BrowserTVAppIcon.png" alt="Rule34 Browser Apple TV app icon">
+        <div>
+          <div class="section-kicker">Experimental Apple TV companion</div>
+          <h2>Browse together on the big screen.</h2>
+          <p>Search with the Siri Remote, explore a focus-friendly gallery, and automatically play supported videos. The tvOS app requires tvOS 17 or later and is installed through Xcode.</p>
+          <a class="button button-secondary" href="https://github.com/ashongit-dev/Rule34Browser#apple-tv-version-experimental">Apple TV setup instructions <span aria-hidden="true">↗</span></a>
+          <p class="tv-note">Downloads are stored in the app on Apple TV; tvOS does not offer a user-selected download folder or direct Mac export.</p>
+        </div>
       </div>
     </section>
 

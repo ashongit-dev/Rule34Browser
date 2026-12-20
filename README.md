@@ -3,7 +3,7 @@
 
   <h1>Rule34 Browser</h1>
 
-  <p><strong>A polished native macOS app with an experimental Apple TV companion for tag-based browsing and media previews.</strong></p>
+  <p><strong>A polished native macOS app with experimental iPhone, iPad, and Apple TV companions for tag-based browsing and media previews.</strong></p>
 
   <p>
     <a href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download for macOS</a> ·
@@ -51,6 +51,31 @@ xcodebuild -project Rule34BrowserTV.xcodeproj \
   -destination 'platform=tvOS Simulator,name=Apple TV 4K (3rd generation)' \
   CODE_SIGNING_ALLOWED=NO build
 ```
+
+## iPhone and iPad version (experimental)
+
+The iOS app reuses the shared search and API code and provides touch-friendly browsing, image previews, automatic playback for supported videos, direct image saving to Photos, and a native share sheet for saving original media to Files or another app. It requires iOS 17 or later. The first image save prompts for add-only photo-library access.
+
+Download the [unsigned iOS IPA](https://github.com/ashongit-dev/Rule34Browser/releases/download/ios-v1.0/Rule34Browser-iOS-unsigned.ipa) and import it into AltStore, Sideloadly, or another sideloading tool. The IPA is intentionally unsigned so the tool can sign it with your Apple ID; a developer-signed IPA would be tied to the developer's provisioning profile and registered devices. Free Apple development profiles generally need to be refreshed every 7 days.
+
+To run it directly from Xcode, open `Rule34BrowserTV.xcodeproj`, choose the `Rule34BrowserIOS` scheme, connect the iPhone or iPad, select your development team under **Signing & Capabilities**, trust the developer profile on the device if prompted, then run the app. Enable Developer Mode if iOS requests it.
+
+To build for the iOS Simulator:
+
+```sh
+xcodebuild -project Rule34BrowserTV.xcodeproj \
+  -scheme Rule34BrowserIOS \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Create an unsigned IPA for a sideloading tool:
+
+```sh
+./Scripts/package-ios-ipa.sh
+```
+
+The script builds a Release app for generic iOS and writes `dist/Rule34Browser-iOS-unsigned.ipa`. Import that file into your sideloading tool and sign it with your Apple ID.
 
 Regenerate the layered tvOS app icon and the website preview image:
 

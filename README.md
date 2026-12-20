@@ -3,7 +3,7 @@
 
   <h1>Rule34 Browser</h1>
 
-  <p><strong>A polished native macOS app with an experimental Apple TV companion for tag-based browsing and media downloads.</strong></p>
+  <p><strong>A polished native macOS app with an experimental Apple TV companion for tag-based browsing and media previews.</strong></p>
 
   <p>
     <a href="https://github.com/ashongit-dev/Rule34Browser/releases/latest/download/Rule34Browser-1.1.dmg">Download for macOS</a> ·
@@ -39,7 +39,7 @@ Get API credentials from [Rule34 account options](https://rule34.xxx/index.php?p
 
 ## Apple TV version (experimental)
 
-The tvOS app uses the same mascot as its app icon and supports multi-tag search, remote-friendly browsing, image previews, automatic playback for supported videos, and saving posts to the app's local storage. tvOS does not provide an arbitrary user-selected download folder, so saved items remain inside the app on Apple TV and are not exported to a Mac.
+The tvOS app uses the same mascot as its app icon and supports multi-tag search, remote-friendly browsing, image previews, and automatic playback for supported videos. It is a browser only; media downloads are available in the macOS app.
 
 To try it in the tvOS Simulator, open `Rule34BrowserTV.xcodeproj` in Xcode and choose the `Rule34BrowserTV` scheme. For your Apple TV, connect and pair it with Xcode, select your development team under **Signing & Capabilities**, then choose the device and run the app. The Apple TV must have Developer Mode enabled. The target requires tvOS 17 or later.
 
